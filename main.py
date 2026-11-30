@@ -53,6 +53,16 @@ def build_ai_services():
     return RagPipeline(client, INDEX_PATH), True
 
 
+def build_parse_service():
+    """装配实验7 的核心解析原型，供实验8 的界面“AI 解析”按钮调用。
+
+    未配置 API Key 时仍返回原型对象（`available=False`），界面点击后会得到
+    `no_model` 这一类明确错误，而不是假装成功。
+    """
+    from dreamjournal.prototype.parser import ParsePrototype, load_profile
+    return ParsePrototype(load_profile('v2'))
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description='AI 梦境记录与解析')
     ap.add_argument('--db', default=DEFAULT_DB, help='SQLite 数据库文件路径')
@@ -98,6 +108,7 @@ def main(argv=None):
     from dreamjournal.ui import DreamApp
     ai_pipe, ai_online = build_ai_services()
     services['ai'] = ai_pipe
+    services['parse'] = build_parse_service()      # 实验8：界面里的“AI 解析”
     root = tk.Tk()
     DreamApp(root, services, db_path=args.db, ai_online=ai_online)
     root.mainloop()

@@ -32,13 +32,53 @@ class DreamApp:
         self.db_path = db_path
         self.ai_online = ai_online
         self.current_id = None
-        root.title('AI 梦境记录与解析 v0.3.0')
-        root.geometry('1180x720')
+        self.ai_job = None          # AIJobController（实验8）
+        self.ai_task = None
+        root.title('AI 梦境记录与解析 v0.4.0')
+        root.geometry('1240x780')
         root.configure(bg='#f4f6fa')
+        self._init_ai()
         self._build()
         self.refresh()
+        self._after_build_ai()
         LOG.info('界面启动，数据库=%s，AI=%s', db_path,
                  '在线' if ai_online else '离线')
+
+    # ================= AI 解析任务的初始化（实验8）=================
+    def _init_ai(self):
+        """装配任务状态机与控制器；失败时界面照常可用（降级为纯手动标注）。"""
+        self.ai_error = ''
+        try:
+            from dreamjournal.ai_task import TaskStore
+            from dreamjournal.integration import AIJobController
+
+            parse = self.svc.get('parse')
+            if parse is None or not self.db_path:
+                self.ai_error = '未装配解析原型'
+                return
+            store = TaskStore(self.db_path)
+            self.ai_job = AIJobController(parse, store, self.svc['record'],
+                                          self.svc['review'])
+        except Exception as e:                    # noqa: BLE001
+            self.ai_error = '%s: %s' % (type(e).__name__, e)
+            LOG.warning('AI 解析不可用：%s', e)
+
+    def _after_build_ai(self):
+        """界面建好后：恢复上次任务状态，并开始轮询控制器事件。"""
+        if self.ai_job is None:
+            self._ai_state('AI 解析不可用（%s），仍可手动标注。' % self.ai_error,
+                            '#c0392b')
+            self._ai_enable(parse=False)
+            return
+        n, last = self.ai_job.restore()
+        if n:
+            LOG.info('启动时把 %d 个未完成任务标记为中断', n)
+        if last is not None and last.state == 'interrupted':
+            self._ai_state('上次解析任务 %s 被中断（程序曾异常退出），请重新解析。'
+                            % last.task_id, '#c07800')
+        else:
+            self._ai_state('就绪：选中一条记录后点「AI 解析」。', '#555')
+        self.root.after(150, self._poll_ai)
 
     # ================= 界面构建 =================
     def _build(self):
@@ -155,6 +195,23 @@ class DreamApp:
         tk.Button(left, text='保存记录', font=FONT_B, bg='#ffe3c2',
                   command=self.on_save).pack(anchor='w', padx=10, pady=8)
 
+        # ---- AI 解析面板（实验8：把实验7 的原型接进正常入口）----
+        ai = tk.LabelFrame(left, text='AI 解析（自动抽取字段）', font=FONT, bg='#f4f6fa')
+        ai.pack(fill='x', padx=10, pady=(0, 10))
+        abar = tk.Frame(ai, bg='#f4f6fa')
+        abar.pack(fill='x', padx=8, pady=(6, 2))
+        self.btn_ai = tk.Button(abar, text='AI 解析这条记录', font=FONT_B,
+                                bg='#dce9ff', command=self.on_ai_parse)
+        self.btn_ai.pack(side='left')
+        self.btn_ai_cancel = tk.Button(abar, text='取消', font=FONT_S,
+                                       command=self.on_ai_cancel, state='disabled')
+        self.btn_ai_cancel.pack(side='left', padx=6)
+        self.ai_prog = ttk.Progressbar(ai, mode='indeterminate', length=240)
+        self.ai_prog.pack(anchor='w', padx=8)
+        self.ai_state = tk.Label(ai, text='就绪', font=FONT_S, bg='#f4f6fa', fg='#555',
+                                 anchor='w', justify='left', wraplength=340)
+        self.ai_state.pack(fill='x', padx=8, pady=(2, 8))
+
         right = tk.LabelFrame(body, text='梦境列表（首页）', font=FONT, bg='#f4f6fa')
         right.pack(side='left', fill='both', expand=True)
 
@@ -211,6 +268,190 @@ class DreamApp:
             side='left', padx=4)
         tk.Button(add, text='确认记录', font=FONT_S, command=self.on_confirm).pack(
             side='left', padx=4)
+
+        # ---- AI 解析结果核对区（采纳/重生成/转人工/放弃）----
+        aires = tk.LabelFrame(right, text='AI 解析结果（待核对 · 低置信度已标待确认）',
+                              font=FONT, bg='#f4f6fa')
+        aires.pack(fill='both', expand=True, padx=10, pady=(0, 8))
+        cols2 = ('ft', 'lb', 'cf', 'pd')
+        self.ai_tree = ttk.Treeview(aires, columns=cols2, show='headings', height=5)
+        for c, t, w in (('ft', '类型', 70), ('lb', '标签', 170),
+                        ('cf', '置信度', 70), ('pd', '待确认', 70)):
+            self.ai_tree.heading(c, text=t)
+            self.ai_tree.column(c, width=w, anchor='center' if c != 'lb' else 'w')
+        self.ai_tree.tag_configure('pending', background='#fff9e6')
+        self.ai_tree.pack(fill='both', expand=True, padx=8, pady=(6, 0))
+        aib = tk.Frame(aires, bg='#f4f6fa')
+        aib.pack(fill='x', padx=8, pady=6)
+        self.btn_adopt = tk.Button(aib, text='全部采纳', font=FONT_S,
+                                   command=self.on_ai_adopt, state='disabled')
+        self.btn_adopt.pack(side='left')
+        self.btn_regen = tk.Button(aib, text='重新生成', font=FONT_S,
+                                   command=self.on_ai_regen, state='disabled')
+        self.btn_regen.pack(side='left', padx=4)
+        self.btn_manual = tk.Button(aib, text='转人工标注', font=FONT_S,
+                                    command=self.on_ai_manual, state='disabled')
+        self.btn_manual.pack(side='left', padx=4)
+        self.btn_discard = tk.Button(aib, text='放弃结果', font=FONT_S,
+                                     command=self.on_ai_discard, state='disabled')
+        self.btn_discard.pack(side='left', padx=4)
+        self.ai_hint = tk.Label(aires, text='解析结果必须人工核对才能入库；'
+                                            '「全部采纳」会写入这条记录并置为已确认。',
+                                font=FONT_S, bg='#f4f6fa', fg='#777', anchor='w',
+                                justify='left', wraplength=520)
+        self.ai_hint.pack(fill='x', padx=8, pady=(0, 6))
+
+    # ================= AI 解析：界面逻辑（实验8）=================
+    AI_ERROR_TEXT = {
+        'empty_input': '原文为空，请先补充内容',
+        'too_short': '文本太短，无法抽取字段（至少 6 字）',
+        'no_model': '未配置 API Key，无法调用模型；可改用手动标注',
+        'call_failed': '模型调用失败（网络中断或超时），可重试',
+        'bad_json': '模型返回的内容无法解析，可重试',
+        'schema_invalid': '输出不符合字段规范（已重试一次），可重试或转人工',
+        'user_cancelled': '已取消',
+        'harness_error': '内部错误，请查看日志',
+    }
+
+    def _ai_text(self, code, msg=''):
+        return self.AI_ERROR_TEXT.get(code or '') or (msg or '未知错误')
+
+    def _ai_state(self, text, color='#555'):
+        if hasattr(self, 'ai_state'):
+            self.ai_state.config(text=text, fg=color)
+
+    def _ai_buttons(self, parse=None, cancel=None, result=None):
+        def s(name, val):
+            b = getattr(self, name, None)
+            if b is not None and val is not None:
+                b.config(state='normal' if val else 'disabled')
+        s('btn_ai', parse)
+        s('btn_ai_cancel', cancel)
+        for n in ('btn_adopt', 'btn_regen', 'btn_manual', 'btn_discard'):
+            s(n, result)
+
+    def _ai_show_fields(self, result):
+        if not hasattr(self, 'ai_tree'):
+            return
+        for iid in self.ai_tree.get_children():
+            self.ai_tree.delete(iid)
+        for f in (result or {}).get('fields') or []:
+            conf = float(f.get('confidence') or 0)
+            # 结果里带 needs_confirm 就用它；缺字段时按同一阈值兜底，
+            # 避免“置信度 0.45 却不显示待确认”这种误导
+            pend = f.get('needs_confirm')
+            if pend is None:
+                pend = conf < 0.6
+            self.ai_tree.insert(
+                '', 'end',
+                values=(domain.FIELD_TYPE_CN.get(f.get('field_type'), f.get('field_type')),
+                        f.get('label'), '%.2f' % conf,
+                        '是' if pend else '否'),
+                tags=('pending',) if pend else ())
+
+    def on_ai_parse(self):
+        if self.ai_job is None:
+            self._msg('AI 解析不可用：%s' % self.ai_error, 'error')
+            return
+        if self.current_id is None:
+            self._msg('请先在右侧列表选中一条记录', 'warn')
+            return
+        try:
+            task = self.ai_job.start(self.current_id)
+        except Exception as e:                      # noqa: BLE001
+            self._ai_state(self._ai_text('', str(e)), '#c0392b')
+            self._msg(str(e), 'error')
+            return
+        self.ai_task = task
+        self.ai_prog.start(12)
+        self._ai_buttons(parse=False, cancel=True, result=False)
+        self._ai_show_fields(None)
+        self._ai_state('处理中…（任务 %s）\n模型调用无法中断，取消只会停止等待。'
+                       % task.task_id, '#b8860b')
+
+    def on_ai_cancel(self):
+        if self.ai_job is None:
+            return
+        try:
+            self.ai_job.cancel()
+        except Exception as e:                      # noqa: BLE001
+            self._msg(str(e), 'warn')
+
+    def on_ai_adopt(self):
+        if self.ai_job is None:
+            return
+        try:
+            added, skipped = self.ai_job.adopt()
+        except Exception as e:                      # noqa: BLE001
+            self._msg(str(e), 'error')
+            return
+        self._msg('已采纳 %d 个字段' % len(added)
+                  + ('，跳过 %d 个' % len(skipped) if skipped else ''))
+        self.refresh()
+        self.on_select()
+
+    def on_ai_regen(self):
+        self._ai_state('重新生成：将发起一个新任务…', '#555')
+        self.on_ai_parse()
+
+    def on_ai_manual(self):
+        self.ai_hint.config(text='已转人工标注：AI 结果不会自动写入，请用上方「添加字段」。',
+                            fg='#2d7d46')
+        self._msg('已转人工：用「添加字段」手动标注', 'info')
+
+    def on_ai_discard(self):
+        if self.ai_job is None:
+            return
+        try:
+            self.ai_job.discard()
+        except Exception as e:                      # noqa: BLE001
+            self._msg(str(e), 'warn')
+
+    def _poll_ai(self):
+        try:
+            if self.ai_job is not None:
+                for ev in self.ai_job.drain():
+                    self._on_ai_event(ev)
+        finally:
+            self.root.after(150, self._poll_ai)
+
+    def _on_ai_event(self, ev):
+        t = ev.get('task')
+        kind = ev.get('kind')
+        if hasattr(self, 'ai_prog'):
+            self.ai_prog.stop()
+        if kind == 'success':
+            r = ev.get('result') or {}
+            n = len(r.get('fields') or [])
+            self._ai_show_fields(r)
+            self._ai_state('成功：%d 个字段，耗时 %.0f ms，tokens %s（任务 %s）'
+                           % (n, t.elapsed_ms if t else 0,
+                              (r.get('usage') or {}).get('total_tokens', '-'),
+                              t.task_id if t else '?'), '#2d7d46')
+            self._ai_buttons(parse=True, cancel=False, result=bool(n))
+            if not n:
+                self.ai_hint.config(text='这次没有抽出字段：可重新生成或转人工。',
+                                    fg='#b8860b')
+        elif kind == 'failed':
+            self._ai_state('失败：%s\n（任务 %s）'
+                           % (self._ai_text(t.error_code if t else '',
+                                            t.error_msg if t else ''), 
+                              t.task_id if t else '?'), '#c0392b')
+            self._ai_buttons(parse=True, cancel=False, result=False)
+        elif kind in ('cancelled',):
+            self._ai_state('已取消（任务 %s）' % (t.task_id if t else '?'), '#c07800')
+            self._ai_buttons(parse=True, cancel=False, result=False)
+        elif kind == 'late_discarded':
+            self._ai_state('已取消；模型结果迟到，已丢弃（任务 %s）'
+                           % (t.task_id if t else '?'), '#c07800')
+        elif kind == 'adopted':
+            self._msg('已采纳 %d 个字段（跳过 %d 个）'
+                      % (ev.get('added', 0), len(ev.get('skipped') or [])))
+        elif kind == 'discarded':
+            self._ai_show_fields(None)
+            self._ai_state('已放弃本次结果（任务 %s）'
+                           % (t.task_id if t else '?'), '#777')
+            self._ai_buttons(parse=True, cancel=False, result=False)
 
     # ---------------- 趋势页 ----------------
     def _build_trend(self, p):
@@ -343,6 +584,12 @@ class DreamApp:
         self.detail.delete('1.0', 'end')
         self.detail.insert('1.0', '\n'.join(lines))
         self.detail.config(state='disabled')
+
+        # 选中记录后允许发起 AI 解析；正在跑任务时保持禁用（实验8）
+        if self.ai_job is not None:
+            running = (self.ai_task is not None and
+                       self.ai_task.state in ('waiting', 'running'))
+            self._ai_buttons(parse=not running, cancel=running)
 
     def on_add_field(self):
         if self.current_id is None:
