@@ -14,6 +14,7 @@
 """
 import json
 import os
+import shutil
 import time
 
 from dreamjournal.prototype import baseline, schema
@@ -199,9 +200,28 @@ def run_all(methods=('baseline', 'v1', 'v2')):
                  s['avg_latency_ms'], s['tokens']))
 
     os.makedirs(OUT_DIR, exist_ok=True)
+    prev = os.path.join(OUT_DIR, 'exp7_eval.json')
+    # 防护：如果只跑了部分方案，先把原文件备份，避免 v1/v2 的实测数据被 baseline 单跑覆盖
+    if os.path.isfile(prev):
+        try:
+            with open(prev, encoding='utf-8') as f:
+                old = json.load(f)
+            old_methods = set((old.get('methods') or {}).keys())
+            lost = old_methods - set(results.keys())
+            if lost:
+                stamp = time.strftime('%Y%m%d-%H%M%S')
+                bak = os.path.join(OUT_DIR, 'exp7_eval_prev-%s.json' % stamp)
+                shutil.copyfile(prev, bak)
+                print('\n【注意】本次只跑了 %s，原结果里还有 %s；'
+                      '已把原文件备份到 %s'
+                      % (','.join(results.keys()), ','.join(sorted(lost)),
+                         os.path.basename(bak)))
+        except (OSError, ValueError):
+            pass
     payload = {'when': time.strftime('%Y-%m-%d %H:%M:%S'), 'cases': len(cases),
+               'methods_run': list(results.keys()),
                'methods': {m: results[m] for m in results}}
-    with open(os.path.join(OUT_DIR, 'exp7_eval.json'), 'w', encoding='utf-8') as f:
+    with open(prev, 'w', encoding='utf-8') as f:
         json.dump(payload, f, ensure_ascii=False, indent=1)
 
     md = ['| 方案 | 样例 | JSON合法率 | Schema合规率 | 严格F1 | 宽松F1 | 解读词出现率 '

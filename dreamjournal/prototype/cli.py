@@ -118,6 +118,19 @@ def cmd_baseline(args):
     return 0
 
 
+def cmd_view(args):
+    """图形化查看一次解析结果（数据优先取实测评测结果）。"""
+    import tkinter as tk
+    from dreamjournal.prototype import viewer
+    root = tk.Tk()
+    ok = viewer.build_window(root, args.case, args.profile)
+    if not ok:
+        root.update()
+        return 1
+    root.mainloop()
+    return 0
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(prog='dreamjournal.prototype.cli',
                                  description='实验7 核心AI能力原型')
@@ -143,6 +156,11 @@ def main(argv=None):
     p = sub.add_parser('eval')
     p.add_argument('--methods', default='baseline,v1,v2')
     p.set_defaults(func=lambda a: (run_all(tuple(a.methods.split(','))), 0)[1])
+
+    p = sub.add_parser('view')
+    p.add_argument('--case', default='E01')
+    p.add_argument('--profile', default='v2', choices=['v1', 'v2'])
+    p.set_defaults(func=cmd_view)
 
     args = ap.parse_args(argv)
     return args.func(args)
