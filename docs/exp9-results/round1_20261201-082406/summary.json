@@ -1,0 +1,25 @@
+{
+ "total": 18,
+ "passed": 13,
+ "failed": 5,
+ "skipped": 0,
+ "pass_rate": 0.722,
+ "avg_latency_ms": 3552.5,
+ "max_latency_ms": 14560.0,
+ "tokens": 8401,
+ "est_cost_cny": 0.0126,
+ "by_category": {
+  "正常": {
+   "total": 8,
+   "passed": 4
+  },
+  "异常": {
+   "total": 5,
+   "passed": 4
+  },
+  "边界": {
+   "total": 5,
+   "passed": 5
+  }
+ }
+}

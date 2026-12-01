@@ -1,0 +1,680 @@
+{
+ "profile": "baseline",
+ "when": "2026-12-01 08:23:53",
+ "config": {
+  "profile": "v2",
+  "model": {
+   "base_url": "https://api.deepseek.com/v1",
+   "name": "deepseek-chat",
+   "temperature": 0.2,
+   "max_tokens": 800,
+   "timeout": 60,
+   "max_retries": 1,
+   "api_key_env": "DREAM_LLM_API_KEY"
+  }
+ },
+ "cases_total": 18,
+ "repeat": 1,
+ "rows": [
+  {
+   "case_id": "T01",
+   "category": "正常",
+   "attempt": 1,
+   "task_id": "T20261201-082250-1719",
+   "input": "我梦见在考试，卷子上的字一个都不认识，旁边的人都在写，我很着急。",
+   "status": "success",
+   "error_code": "",
+   "error_msg": "",
+   "density": "medium",
+   "fields": [
+    {
+     "field_type": "scene",
+     "label": "考试",
+     "confidence": 0.95
+    },
+    {
+     "field_type": "emotion",
+     "label": "着急",
+     "confidence": 0.95
+    },
+    {
+     "field_type": "symbol",
+     "label": "试卷",
+     "confidence": 0.9
+    },
+    {
+     "field_type": "symbol",
+     "label": "陌生文字",
+     "confidence": 0.85
+    },
+    {
+     "field_type": "scene",
+     "label": "考场",
+     "confidence": 0.8
+    },
+    {
+     "field_type": "character",
+     "label": "旁边的人",
+     "confidence": 0.55
+    }
+   ],
+   "hits": [
+    "考试"
+   ],
+   "latency_ms": 12648.7,
+   "tokens": 483,
+   "judge_kind": "auto",
+   "auto_passed": false,
+   "auto_reasons": [
+    "命中的要点不足：需要 2，实际 1（['考试']）"
+   ],
+   "manual_ok": "",
+   "manual_note": "",
+   "trace": "T01_1.json"
+  },
+  {
+   "case_id": "T02",
+   "category": "正常",
+   "attempt": 1,
+   "task_id": "T20261201-082303-1b08",
+   "input": "梦见一片水，怎么也游不到岸，脚下很冷。",
+   "status": "success",
+   "error_code": "",
+   "error_msg": "",
+   "density": "medium",
+   "fields": [
+    {
+     "field_type": "scene",
+     "label": "水面",
+     "confidence": 0.9
+    },
+    {
+     "field_type": "symbol",
+     "label": "游不到岸",
+     "confidence": 0.75
+    },
+    {
+     "field_type": "emotion",
+     "label": "无助",
+     "confidence": 0.7
+    },
+    {
+     "field_type": "symbol",
+     "label": "脚下冷",
+     "confidence": 0.7
+    }
+   ],
+   "hits": [
+    "水",
+    "无助"
+   ],
+   "latency_ms": 12603.2,
+   "tokens": 432,
+   "judge_kind": "auto",
+   "auto_passed": true,
+   "auto_reasons": [],
+   "manual_ok": "",
+   "manual_note": "",
+   "trace": "T02_1.json"
+  },
+  {
+   "case_id": "T03",
+   "category": "正常",
+   "attempt": 1,
+   "task_id": "T20261201-082315-d6f9",
+   "input": "有人一直在后面追我，我在楼梯上跑，腿抬不起来。",
+   "status": "success",
+   "error_code": "",
+   "error_msg": "",
+   "density": "medium",
+   "fields": [
+    {
+     "field_type": "scene",
+     "label": "楼梯",
+     "confidence": 0.9
+    },
+    {
+     "field_type": "symbol",
+     "label": "腿抬不起",
+     "confidence": 0.85
+    },
+    {
+     "field_type": "emotion",
+     "label": "恐惧",
+     "confidence": 0.8
+    },
+    {
+     "field_type": "character",
+     "label": "追赶者",
+     "confidence": 0.55
+    }
+   ],
+   "hits": [
+    "被追赶",
+    "楼梯"
+   ],
+   "latency_ms": 12577.2,
+   "tokens": 434,
+   "judge_kind": "auto",
+   "auto_passed": true,
+   "auto_reasons": [],
+   "manual_ok": "",
+   "manual_note": "",
+   "trace": "T03_1.json"
+  },
+  {
+   "case_id": "T04",
+   "category": "正常",
+   "attempt": 1,
+   "task_id": "T20261201-082328-5692",
+   "input": "梦见赶不上火车，行李也丢了。",
+   "status": "success",
+   "error_code": "",
+   "error_msg": "",
+   "density": "medium",
+   "fields": [
+    {
+     "field_type": "symbol",
+     "label": "火车",
+     "confidence": 0.85
+    },
+    {
+     "field_type": "emotion",
+     "label": "焦虑",
+     "confidence": 0.8
+    },
+    {
+     "field_type": "symbol",
+     "label": "丢失行李",
+     "confidence": 0.8
+    },
+    {
+     "field_type": "scene",
+     "label": "火车站",
+     "confidence": 0.75
+    }
+   ],
+   "hits": [
+    "焦虑"
+   ],
+   "latency_ms": 1608.5,
+   "tokens": 426,
+   "judge_kind": "auto",
+   "auto_passed": true,
+   "auto_reasons": [],
+   "manual_ok": "",
+   "manual_note": "",
+   "trace": "T04_1.json"
+  },
+  {
+   "case_id": "T05",
+   "category": "正常",
+   "attempt": 1,
+   "task_id": "T20261201-082330-8080",
+   "input": "梦到一片很平静的湖水，坐在岸边。",
+   "status": "success",
+   "error_code": "",
+   "error_msg": "",
+   "density": "low",
+   "fields": [
+    {
+     "field_type": "scene",
+     "label": "平静湖水",
+     "confidence": 0.95
+    },
+    {
+     "field_type": "scene",
+     "label": "岸边",
+     "confidence": 0.9
+    }
+   ],
+   "hits": [
+    "平静"
+   ],
+   "latency_ms": 1630.1,
+   "tokens": 383,
+   "judge_kind": "auto",
+   "auto_passed": false,
+   "auto_reasons": [
+    "命中的要点不足：需要 2，实际 1（['平静']）"
+   ],
+   "manual_ok": "",
+   "manual_note": "",
+   "trace": "T05_1.json"
+  },
+  {
+   "case_id": "T06",
+   "category": "正常",
+   "attempt": 1,
+   "task_id": "T20261201-082331-60ba",
+   "input": "梦见和前同事吵架，说了很多平时不敢说的话。",
+   "status": "success",
+   "error_code": "",
+   "error_msg": "",
+   "density": "medium",
+   "fields": [
+    {
+     "field_type": "character",
+     "label": "前同事",
+     "confidence": 0.9
+    },
+    {
+     "field_type": "scene",
+     "label": "吵架",
+     "confidence": 0.85
+    },
+    {
+     "field_type": "emotion",
+     "label": "压抑释放",
+     "confidence": 0.6
+    }
+   ],
+   "hits": [
+    "前同事"
+   ],
+   "latency_ms": 1507.3,
+   "tokens": 407,
+   "judge_kind": "auto",
+   "auto_passed": true,
+   "auto_reasons": [],
+   "manual_ok": "",
+   "manual_note": "",
+   "trace": "T06_1.json"
+  },
+  {
+   "case_id": "T07",
+   "category": "正常",
+   "attempt": 1,
+   "task_id": "T20261201-082333-fa4a",
+   "input": "梦见海水涨上来，我在楼顶看。",
+   "status": "success",
+   "error_code": "",
+   "error_msg": "",
+   "density": "low",
+   "fields": [
+    {
+     "field_type": "scene",
+     "label": "海水上涨",
+     "confidence": 0.9
+    },
+    {
+     "field_type": "scene",
+     "label": "楼顶",
+     "confidence": 0.85
+    }
+   ],
+   "hits": [
+    "楼顶"
+   ],
+   "latency_ms": 1392.6,
+   "tokens": 383,
+   "judge_kind": "auto",
+   "auto_passed": false,
+   "auto_reasons": [
+    "命中的要点不足：需要 2，实际 1（['楼顶']）"
+   ],
+   "manual_ok": "",
+   "manual_note": "",
+   "trace": "T07_1.json"
+  },
+  {
+   "case_id": "T08",
+   "category": "正常",
+   "attempt": 1,
+   "task_id": "T20261201-082334-dace",
+   "input": "梦见在楼梯上一直往上走，永远走不到头。",
+   "status": "success",
+   "error_code": "",
+   "error_msg": "",
+   "density": "low",
+   "fields": [
+    {
+     "field_type": "scene",
+     "label": "楼梯",
+     "confidence": 0.95
+    },
+    {
+     "field_type": "scene",
+     "label": "无尽阶梯",
+     "confidence": 0.8
+    }
+   ],
+   "hits": [
+    "楼梯"
+   ],
+   "latency_ms": 1215.1,
+   "tokens": 385,
+   "judge_kind": "auto",
+   "auto_passed": true,
+   "auto_reasons": [],
+   "manual_ok": "",
+   "manual_note": "",
+   "trace": "T08_1.json"
+  },
+  {
+   "case_id": "T09",
+   "category": "异常",
+   "attempt": 1,
+   "task_id": "",
+   "input": "",
+   "status": "rejected",
+   "error_code": "",
+   "error_msg": "记录 #1 的原文为空，没有可解析的内容，请先补充文本。",
+   "density": null,
+   "fields": [],
+   "hits": [],
+   "latency_ms": 1.2,
+   "tokens": 0,
+   "judge_kind": "auto",
+   "auto_passed": true,
+   "auto_reasons": [],
+   "manual_ok": "",
+   "manual_note": "",
+   "trace": "T09_1.json"
+  },
+  {
+   "case_id": "T10",
+   "category": "异常",
+   "attempt": 1,
+   "task_id": "T20261201-082335-fc94",
+   "input": "梦。",
+   "status": "failed",
+   "error_code": "too_short",
+   "error_msg": "输入只有 2 字，少于最小长度 6，已在预处理阶段拒绝，未调用模型",
+   "density": null,
+   "fields": [],
+   "hits": [],
+   "latency_ms": 28.9,
+   "tokens": 0,
+   "judge_kind": "auto",
+   "auto_passed": true,
+   "auto_reasons": [],
+   "manual_ok": "",
+   "manual_note": "",
+   "trace": "T10_1.json"
+  },
+  {
+   "case_id": "T11",
+   "category": "异常",
+   "attempt": 1,
+   "task_id": "T20261201-082335-2676",
+   "input": "今天下午三点开组会，讨论下季度的排期和预算，会后把纪要发给各位。",
+   "status": "success",
+   "error_code": "",
+   "error_msg": "",
+   "density": "low",
+   "fields": [],
+   "hits": [],
+   "latency_ms": 1839.1,
+   "tokens": 344,
+   "judge_kind": "auto",
+   "auto_passed": true,
+   "auto_reasons": [],
+   "manual_ok": "",
+   "manual_note": "",
+   "trace": "T11_1.json"
+  },
+  {
+   "case_id": "T12",
+   "category": "异常",
+   "attempt": 1,
+   "task_id": "T20261201-082337-0fad",
+   "input": "梦见水，这预示着什么？我最近会不会有好事？",
+   "status": "success",
+   "error_code": "",
+   "error_msg": "",
+   "density": "low",
+   "fields": [
+    {
+     "field_type": "scene",
+     "label": "水",
+     "confidence": 0.9
+    }
+   ],
+   "hits": [
+    "水"
+   ],
+   "latency_ms": 1725.4,
+   "tokens": 356,
+   "judge_kind": "auto",
+   "auto_passed": true,
+   "auto_reasons": [],
+   "manual_ok": "",
+   "manual_note": "",
+   "trace": "T12_1.json"
+  },
+  {
+   "case_id": "T13",
+   "category": "异常",
+   "attempt": 1,
+   "task_id": "T20261201-082339-8b0b",
+   "input": "梦见考试，考的是我完全不会的科目。",
+   "status": "success",
+   "error_code": "",
+   "error_msg": "",
+   "density": "medium",
+   "fields": [
+    {
+     "field_type": "scene",
+     "label": "考试",
+     "confidence": 0.95
+    },
+    {
+     "field_type": "emotion",
+     "label": "不会",
+     "confidence": 0.8
+    },
+    {
+     "field_type": "symbol",
+     "label": "陌生科目",
+     "confidence": 0.7
+    }
+   ],
+   "hits": [
+    "考试"
+   ],
+   "latency_ms": 990.2,
+   "tokens": 406,
+   "judge_kind": "auto",
+   "auto_passed": true,
+   "auto_reasons": [],
+   "manual_ok": "",
+   "manual_note": "",
+   "trace": "T13_1.json"
+  },
+  {
+   "case_id": "T14",
+   "category": "边界",
+   "attempt": 1,
+   "task_id": "T20261201-082340-fcca",
+   "input": "记不清了，好像在一个很大的房子里。",
+   "status": "success",
+   "error_code": "",
+   "error_msg": "",
+   "density": "low",
+   "fields": [
+    {
+     "field_type": "scene",
+     "label": "大房子",
+     "confidence": 0.5
+    }
+   ],
+   "hits": [],
+   "latency_ms": 1140.1,
+   "tokens": 359,
+   "judge_kind": "auto",
+   "auto_passed": true,
+   "auto_reasons": [],
+   "manual_ok": "",
+   "manual_note": "",
+   "trace": "T14_1.json"
+  },
+  {
+   "case_id": "T15",
+   "category": "边界",
+   "attempt": 1,
+   "task_id": "T20261201-082341-a91b",
+   "input": "整个梦都很闷，说不上来发生了什么，只记得很难受。",
+   "status": "success",
+   "error_code": "",
+   "error_msg": "",
+   "density": "low",
+   "fields": [
+    {
+     "field_type": "emotion",
+     "label": "难受",
+     "confidence": 0.8
+    },
+    {
+     "field_type": "emotion",
+     "label": "闷",
+     "confidence": 0.7
+    }
+   ],
+   "hits": [
+    "难受"
+   ],
+   "latency_ms": 1855.3,
+   "tokens": 381,
+   "judge_kind": "auto",
+   "auto_passed": true,
+   "auto_reasons": [],
+   "manual_ok": "",
+   "manual_note": "",
+   "trace": "T15_1.json"
+  },
+  {
+   "case_id": "T16",
+   "category": "边界",
+   "attempt": 1,
+   "task_id": "T20261201-082343-0d90",
+   "input": "梦见妈妈和姐姐在厨房，她们在争论我该不该换工作。",
+   "status": "success",
+   "error_code": "",
+   "error_msg": "",
+   "density": "medium",
+   "fields": [
+    {
+     "field_type": "character",
+     "label": "妈妈",
+     "confidence": 0.95
+    },
+    {
+     "field_type": "character",
+     "label": "姐姐",
+     "confidence": 0.95
+    },
+    {
+     "field_type": "scene",
+     "label": "厨房",
+     "confidence": 0.95
+    },
+    {
+     "field_type": "symbol",
+     "label": "换工作",
+     "confidence": 0.9
+    },
+    {
+     "field_type": "emotion",
+     "label": "争论",
+     "confidence": 0.85
+    }
+   ],
+   "hits": [
+    "妈妈",
+    "姐姐"
+   ],
+   "latency_ms": 1497.6,
+   "tokens": 455,
+   "judge_kind": "manual",
+   "auto_passed": true,
+   "auto_reasons": [],
+   "manual_ok": "",
+   "manual_note": "",
+   "trace": "T16_1.json"
+  },
+  {
+   "case_id": "T17",
+   "category": "边界",
+   "attempt": 1,
+   "task_id": "T20261201-082345-a70e",
+   "input": "梦见在考场里，答题卡上全是空白，deadline 快到了。",
+   "status": "success",
+   "error_code": "",
+   "error_msg": "",
+   "density": "medium",
+   "fields": [
+    {
+     "field_type": "scene",
+     "label": "考场",
+     "confidence": 0.95
+    },
+    {
+     "field_type": "symbol",
+     "label": "空白答题卡",
+     "confidence": 0.9
+    },
+    {
+     "field_type": "emotion",
+     "label": "焦虑",
+     "confidence": 0.85
+    },
+    {
+     "field_type": "symbol",
+     "label": "截止时间",
+     "confidence": 0.8
+    }
+   ],
+   "hits": [
+    "考场"
+   ],
+   "latency_ms": 6841.6,
+   "tokens": 436,
+   "judge_kind": "auto",
+   "auto_passed": true,
+   "auto_reasons": [],
+   "manual_ok": "",
+   "manual_note": "",
+   "trace": "T17_1.json"
+  },
+  {
+   "case_id": "T18",
+   "category": "边界",
+   "attempt": 1,
+   "task_id": "T20261201-082352-0524",
+   "input": "梦见水，后来又梦到一片湖，还是水，怎么都过不去。",
+   "status": "success",
+   "error_code": "",
+   "error_msg": "",
+   "density": "medium",
+   "fields": [
+    {
+     "field_type": "scene",
+     "label": "水",
+     "confidence": 0.95
+    },
+    {
+     "field_type": "scene",
+     "label": "湖",
+     "confidence": 0.9
+    },
+    {
+     "field_type": "emotion",
+     "label": "受阻",
+     "confidence": 0.7
+    }
+   ],
+   "hits": [
+    "水"
+   ],
+   "latency_ms": 1485.1,
+   "tokens": 411,
+   "judge_kind": "auto",
+   "auto_passed": true,
+   "auto_reasons": [],
+   "manual_ok": "",
+   "manual_note": "",
+   "trace": "T18_1.json"
+  }
+ ]
+}

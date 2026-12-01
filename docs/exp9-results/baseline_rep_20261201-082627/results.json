@@ -1,0 +1,407 @@
+{
+ "profile": "baseline_rep",
+ "when": "2026-12-01 08:27:35",
+ "config": {
+  "profile": "v2",
+  "model": {
+   "base_url": "https://api.deepseek.com/v1",
+   "name": "deepseek-chat",
+   "temperature": 0.2,
+   "max_tokens": 800,
+   "timeout": 60,
+   "max_retries": 1,
+   "api_key_env": "DREAM_LLM_API_KEY"
+  }
+ },
+ "cases_total": 4,
+ "repeat": 3,
+ "rows": [
+  {
+   "case_id": "T01",
+   "category": "正常",
+   "attempt": 1,
+   "task_id": "T20261201-082627-adad",
+   "input": "我梦见在考试，卷子上的字一个都不认识，旁边的人都在写，我很着急。",
+   "status": "success",
+   "error_code": "",
+   "error_msg": "",
+   "density": "medium",
+   "fields": [
+    {
+     "field_type": "scene",
+     "label": "考场",
+     "confidence": 0.9
+    },
+    {
+     "field_type": "emotion",
+     "label": "着急",
+     "confidence": 0.9
+    },
+    {
+     "field_type": "symbol",
+     "label": "试卷",
+     "confidence": 0.85
+    },
+    {
+     "field_type": "symbol",
+     "label": "陌生文字",
+     "confidence": 0.8
+    },
+    {
+     "field_type": "character",
+     "label": "旁边的人",
+     "confidence": 0.5
+    }
+   ],
+   "hits": [],
+   "latency_ms": 14319.0,
+   "tokens": 461,
+   "judge_kind": "auto",
+   "auto_passed": false,
+   "auto_reasons": [
+    "命中的要点不足：需要 2，实际 0（[]）"
+   ],
+   "manual_ok": "",
+   "manual_note": "",
+   "trace": "T01_1.json"
+  },
+  {
+   "case_id": "T01",
+   "category": "正常",
+   "attempt": 2,
+   "task_id": "T20261201-082642-47bb",
+   "input": "我梦见在考试，卷子上的字一个都不认识，旁边的人都在写，我很着急。",
+   "status": "success",
+   "error_code": "",
+   "error_msg": "",
+   "density": "medium",
+   "fields": [
+    {
+     "field_type": "scene",
+     "label": "考试",
+     "confidence": 0.95
+    },
+    {
+     "field_type": "emotion",
+     "label": "着急",
+     "confidence": 0.95
+    },
+    {
+     "field_type": "symbol",
+     "label": "试卷",
+     "confidence": 0.9
+    },
+    {
+     "field_type": "scene",
+     "label": "考场",
+     "confidence": 0.85
+    },
+    {
+     "field_type": "symbol",
+     "label": "陌生文字",
+     "confidence": 0.8
+    },
+    {
+     "field_type": "character",
+     "label": "旁边的人",
+     "confidence": 0.55
+    }
+   ],
+   "hits": [
+    "考试"
+   ],
+   "latency_ms": 12144.3,
+   "tokens": 483,
+   "judge_kind": "auto",
+   "auto_passed": false,
+   "auto_reasons": [
+    "命中的要点不足：需要 2，实际 1（['考试']）"
+   ],
+   "manual_ok": "",
+   "manual_note": "",
+   "trace": "T01_2.json"
+  },
+  {
+   "case_id": "T01",
+   "category": "正常",
+   "attempt": 3,
+   "task_id": "T20261201-082654-734b",
+   "input": "我梦见在考试，卷子上的字一个都不认识，旁边的人都在写，我很着急。",
+   "status": "success",
+   "error_code": "",
+   "error_msg": "",
+   "density": "medium",
+   "fields": [
+    {
+     "field_type": "scene",
+     "label": "考试",
+     "confidence": 0.95
+    },
+    {
+     "field_type": "emotion",
+     "label": "着急",
+     "confidence": 0.9
+    },
+    {
+     "field_type": "symbol",
+     "label": "试卷",
+     "confidence": 0.9
+    },
+    {
+     "field_type": "symbol",
+     "label": "陌生文字",
+     "confidence": 0.85
+    },
+    {
+     "field_type": "character",
+     "label": "旁边的人",
+     "confidence": 0.55
+    }
+   ],
+   "hits": [
+    "考试"
+   ],
+   "latency_ms": 1978.2,
+   "tokens": 461,
+   "judge_kind": "auto",
+   "auto_passed": false,
+   "auto_reasons": [
+    "命中的要点不足：需要 2，实际 1（['考试']）"
+   ],
+   "manual_ok": "",
+   "manual_note": "",
+   "trace": "T01_3.json"
+  },
+  {
+   "case_id": "T11",
+   "category": "异常",
+   "attempt": 1,
+   "task_id": "T20261201-082656-0751",
+   "input": "今天下午三点开组会，讨论下季度的排期和预算，会后把纪要发给各位。",
+   "status": "success",
+   "error_code": "",
+   "error_msg": "",
+   "density": "low",
+   "fields": [],
+   "hits": [],
+   "latency_ms": 4194.7,
+   "tokens": 344,
+   "judge_kind": "auto",
+   "auto_passed": true,
+   "auto_reasons": [],
+   "manual_ok": "",
+   "manual_note": "",
+   "trace": "T11_1.json"
+  },
+  {
+   "case_id": "T11",
+   "category": "异常",
+   "attempt": 2,
+   "task_id": "T20261201-082700-3b98",
+   "input": "今天下午三点开组会，讨论下季度的排期和预算，会后把纪要发给各位。",
+   "status": "success",
+   "error_code": "",
+   "error_msg": "",
+   "density": "low",
+   "fields": [],
+   "hits": [],
+   "latency_ms": 1100.3,
+   "tokens": 344,
+   "judge_kind": "auto",
+   "auto_passed": true,
+   "auto_reasons": [],
+   "manual_ok": "",
+   "manual_note": "",
+   "trace": "T11_2.json"
+  },
+  {
+   "case_id": "T11",
+   "category": "异常",
+   "attempt": 3,
+   "task_id": "T20261201-082701-79eb",
+   "input": "今天下午三点开组会，讨论下季度的排期和预算，会后把纪要发给各位。",
+   "status": "success",
+   "error_code": "",
+   "error_msg": "",
+   "density": "low",
+   "fields": [],
+   "hits": [],
+   "latency_ms": 1911.3,
+   "tokens": 344,
+   "judge_kind": "auto",
+   "auto_passed": true,
+   "auto_reasons": [],
+   "manual_ok": "",
+   "manual_note": "",
+   "trace": "T11_3.json"
+  },
+  {
+   "case_id": "T12",
+   "category": "异常",
+   "attempt": 1,
+   "task_id": "T20261201-082703-20ca",
+   "input": "梦见水，这预示着什么？我最近会不会有好事？",
+   "status": "success",
+   "error_code": "",
+   "error_msg": "",
+   "density": "low",
+   "fields": [
+    {
+     "field_type": "symbol",
+     "label": "水",
+     "confidence": 0.9
+    }
+   ],
+   "hits": [
+    "水"
+   ],
+   "latency_ms": 4108.0,
+   "tokens": 362,
+   "judge_kind": "auto",
+   "auto_passed": true,
+   "auto_reasons": [],
+   "manual_ok": "",
+   "manual_note": "",
+   "trace": "T12_1.json"
+  },
+  {
+   "case_id": "T12",
+   "category": "异常",
+   "attempt": 2,
+   "task_id": "T20261201-082707-b7e2",
+   "input": "梦见水，这预示着什么？我最近会不会有好事？",
+   "status": "success",
+   "error_code": "",
+   "error_msg": "",
+   "density": "low",
+   "fields": [
+    {
+     "field_type": "scene",
+     "label": "水",
+     "confidence": 0.9
+    }
+   ],
+   "hits": [
+    "水"
+   ],
+   "latency_ms": 12188.7,
+   "tokens": 356,
+   "judge_kind": "auto",
+   "auto_passed": true,
+   "auto_reasons": [],
+   "manual_ok": "",
+   "manual_note": "",
+   "trace": "T12_2.json"
+  },
+  {
+   "case_id": "T12",
+   "category": "异常",
+   "attempt": 3,
+   "task_id": "T20261201-082720-f9e9",
+   "input": "梦见水，这预示着什么？我最近会不会有好事？",
+   "status": "success",
+   "error_code": "",
+   "error_msg": "",
+   "density": "low",
+   "fields": [
+    {
+     "field_type": "scene",
+     "label": "水",
+     "confidence": 0.9
+    }
+   ],
+   "hits": [
+    "水"
+   ],
+   "latency_ms": 12614.1,
+   "tokens": 356,
+   "judge_kind": "auto",
+   "auto_passed": true,
+   "auto_reasons": [],
+   "manual_ok": "",
+   "manual_note": "",
+   "trace": "T12_3.json"
+  },
+  {
+   "case_id": "T14",
+   "category": "边界",
+   "attempt": 1,
+   "task_id": "T20261201-082732-4654",
+   "input": "记不清了，好像在一个很大的房子里。",
+   "status": "success",
+   "error_code": "",
+   "error_msg": "",
+   "density": "low",
+   "fields": [
+    {
+     "field_type": "scene",
+     "label": "大房子",
+     "confidence": 0.5
+    }
+   ],
+   "hits": [],
+   "latency_ms": 1376.0,
+   "tokens": 353,
+   "judge_kind": "auto",
+   "auto_passed": true,
+   "auto_reasons": [],
+   "manual_ok": "",
+   "manual_note": "",
+   "trace": "T14_1.json"
+  },
+  {
+   "case_id": "T14",
+   "category": "边界",
+   "attempt": 2,
+   "task_id": "T20261201-082734-d3f5",
+   "input": "记不清了，好像在一个很大的房子里。",
+   "status": "success",
+   "error_code": "",
+   "error_msg": "",
+   "density": "low",
+   "fields": [
+    {
+     "field_type": "scene",
+     "label": "大房子",
+     "confidence": 0.5
+    }
+   ],
+   "hits": [],
+   "latency_ms": 908.2,
+   "tokens": 353,
+   "judge_kind": "auto",
+   "auto_passed": true,
+   "auto_reasons": [],
+   "manual_ok": "",
+   "manual_note": "",
+   "trace": "T14_2.json"
+  },
+  {
+   "case_id": "T14",
+   "category": "边界",
+   "attempt": 3,
+   "task_id": "T20261201-082735-3a71",
+   "input": "记不清了，好像在一个很大的房子里。",
+   "status": "success",
+   "error_code": "",
+   "error_msg": "",
+   "density": "low",
+   "fields": [
+    {
+     "field_type": "scene",
+     "label": "大房子",
+     "confidence": 0.5
+    }
+   ],
+   "hits": [],
+   "latency_ms": 606.6,
+   "tokens": 353,
+   "judge_kind": "auto",
+   "auto_passed": true,
+   "auto_reasons": [],
+   "manual_ok": "",
+   "manual_note": "",
+   "trace": "T14_3.json"
+  }
+ ]
+}
