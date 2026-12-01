@@ -167,9 +167,32 @@ class ParsePrototype:
 
         # ---------------- 后处理 ----------------
         min_conf = float(self.pc.get('min_confidence', 0.0) or 0.0)
-        fields = [f for f in (obj.get('fields') or [])
-                  if isinstance(f, dict) and float(f.get('confidence') or 0) >= min_conf]
-        dropped = len(obj.get('fields') or []) - len(fields)
+        raw_fields = [f for f in (obj.get('fields') or []) if isinstance(f, dict)]
+        dropped = 0
+
+        # 第二轮迭代：标签归一化（同义词映射到项目标准词）+ 丢弃纯噪声标签。
+        # 必须在阈值之前做：否则“水面”会先被阈值留下、再映射成“水”，
+        # 结果和原有的“水”同时存在，反而制造重复。
+        syn = self.pc.get('synonyms') or {}
+        drop_labels = set(self.pc.get('drop_labels') or [])
+        self.last_normalized = 0
+        if syn or drop_labels:
+            kept = []
+            for f in raw_fields:
+                lb = (f.get('label') or '').strip()
+                if lb in drop_labels:
+                    dropped += 1
+                    continue
+                if lb in syn and syn[lb] != lb:
+                    f = dict(f)
+                    f['label'] = syn[lb]
+                    self.last_normalized += 1
+                kept.append(f)
+            raw_fields = kept
+
+        fields = [f for f in raw_fields
+                  if float(f.get('confidence') or 0) >= min_conf]
+        dropped += len(raw_fields) - len(fields)
 
         if self.pc.get('dedupe'):
             best = {}
@@ -205,6 +228,7 @@ class ParsePrototype:
             'profile': self.cfg.get('profile'),
             'chars': len(t),
             'dropped': dropped,
+            'normalized': getattr(self, 'last_normalized', 0),
         }
 
     # ---------------- 与基础软件的连接点 ----------------

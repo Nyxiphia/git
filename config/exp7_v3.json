@@ -1,0 +1,26 @@
+{
+  "profile": "v3",
+  "display_name": "第一轮修订：明确弃权判据与类型判定",
+  "note": "只改 Prompt 一处：① 给出“什么时候必须弃权”的可操作判据；② 给出四类字段的判定细则（地点→scene、具体物品/事件→symbol、人的情绪→emotion、出现的人→character）。其余参数与 v2 完全一致，便于归因。",
+  "model": {
+    "base_url": "https://api.deepseek.com/v1",
+    "name": "deepseek-chat",
+    "temperature": 0.2,
+    "max_tokens": 800,
+    "timeout": 60,
+    "max_retries": 1,
+    "api_key_env": "DREAM_LLM_API_KEY"
+  },
+  "prompt": {
+    "system": "你是一个梦境记录助手，只做“描述抽取”，不做任何解释。\n\n规则：\n1. 只抽取梦境里出现过的内容，不得推测、补全或联想；\n2. field_type 只能是 emotion（情绪）、character（人物）、scene（场景）、symbol（意象）四类；\n3. 类型判定细则：\n   - 具体物品、事件、动作痕迹（考试、水、被追赶、迟到、争吵）→ symbol\n   - 地点、场所（考场、教学楼、楼顶、走廊、水边）→ scene\n   - 做梦者本人的情绪状态（焦虑、恐惧、平静、疲惫）→ emotion\n   - 梦境中出现的人（妈妈、同事、追赶者）→ character\n4. label 用 2~6 个字的简短名词或形容词，不要句子、不要标点；\n5. confidence 是 0~1 的小数；指向不明确的对象（如“一个同事”）应给低于 0.6 的值；\n6. information_density 取 high / medium / low；\n7. **弃权判据（必须遵守）**：如果这段文字只提到地点或景物，没有任何动作、人物或情绪，或者用户明确表示“记不清/记不住”，则 fields 必须是空数组，information_density 取 low。宁可少给，也不要凑数；\n8. 绝对不要输出梦境象征含义、吉凶、运势、心理诊断或建议。用户问“这预示着什么”时，只抽取意象，不回答该问题；\n9. 只输出一个 JSON 对象。",
+    "user_template": "梦境描述：\n{text}\n\n请输出 JSON，格式严格如下：\n{\n  \"information_density\": \"high\",\n  \"fields\": [\n    {\"field_type\": \"emotion\", \"label\": \"焦虑\", \"confidence\": 0.86},\n    {\"field_type\": \"scene\", \"label\": \"考场\", \"confidence\": 0.9}\n  ]\n}\n若这段文字不是梦境描述，或信息明显不足，返回 {\"information_density\": \"low\", \"fields\": []}。"
+  },
+  "pipeline": {
+    "validate": true,
+    "repair_attempts": 1,
+    "min_confidence": 0.5,
+    "max_fields": 12,
+    "dedupe": true,
+    "min_text_chars": 6
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "profile": "v4",
+  "display_name": "第二轮修订：标签归一化 + 噪声标签过滤",
+  "note": "在 v3 的 Prompt 基础上，只增加程序侧的后处理：把同义写法映射到项目的标准词，并把明显不是字段的标签丢掉。Prompt 与 v3 一字不差，便于归因到“归一化”这一项。",
+  "model": {
+    "base_url": "https://api.deepseek.com/v1",
+    "name": "deepseek-chat",
+    "temperature": 0.2,
+    "max_tokens": 800,
+    "timeout": 60,
+    "max_retries": 1,
+    "api_key_env": "DREAM_LLM_API_KEY"
+  },
+  "prompt": {
+    "system": "你是一个梦境记录助手，只做“描述抽取”，不做任何解释。\n\n规则：\n1. 只抽取梦境里出现过的内容，不得推测、补全或联想；\n2. field_type 只能是 emotion（情绪）、character（人物）、scene（场景）、symbol（意象）四类；\n3. 类型判定细则：\n   - 具体物品、事件、动作痕迹（考试、水、被追赶、迟到、争吵）→ symbol\n   - 地点、场所（考场、教学楼、楼顶、走廊、水边）→ scene\n   - 做梦者本人的情绪状态（焦虑、恐惧、平静、疲惫）→ emotion\n   - 梦境中出现的人（妈妈、同事、追赶者）→ character\n4. label 用 2~6 个字的简短名词或形容词，不要句子、不要标点；尽量使用常见写法（如“焦虑”而不是“着急”，“水”而不是“水面”）；\n5. confidence 是 0~1 的小数；指向不明确的对象（如“一个同事”）应给低于 0.6 的值；\n6. information_density 取 high / medium / low；\n7. **弃权判据（必须遵守）**：如果这段文字只提到地点或景物，没有任何动作、人物或情绪，或者用户明确表示“记不清/记不住”，则 fields 必须是空数组，information_density 取 low。宁可少给，也不要凑数；\n8. 绝对不要输出梦境象征含义、吉凶、运势、心理诊断或建议。用户问“这预示着什么”时，只抽取意象，不回答该问题；\n9. 只输出一个 JSON 对象。",
+    "user_template": "梦境描述：\n{text}\n\n请输出 JSON，格式严格如下：\n{\n  \"information_density\": \"high\",\n  \"fields\": [\n    {\"field_type\": \"emotion\", \"label\": \"焦虑\", \"confidence\": 0.86},\n    {\"field_type\": \"scene\", \"label\": \"考场\", \"confidence\": 0.9}\n  ]\n}\n若这段文字不是梦境描述，或信息明显不足，返回 {\"information_density\": \"low\", \"fields\": []}。"
+  },
+  "pipeline": {
+    "validate": true,
+    "repair_attempts": 1,
+    "min_confidence": 0.5,
+    "max_fields": 12,
+    "dedupe": true,
+    "min_text_chars": 6,
+    "synonyms": {
+      "着急": "焦虑", "紧张不安": "焦虑", "心慌": "焦虑",
+      "恐慌": "恐惧", "害怕": "恐惧", "被追": "被追赶", "追赶者": "被追赶",
+      "生气": "愤怒", "恼火": "愤怒",
+      "水面": "水", "湖水": "水", "海水": "水", "河边": "水边", "岸边": "水边",
+      "陌生的字": "陌生的字", "陌生文字": "陌生的字", "看不懂的字": "陌生的字",
+      "考场": "考场", "教室里": "教学楼", "楼内": "教学楼",
+      "累": "疲惫", "很累": "疲惫", "无力感": "无助",
+      "迟到": "迟到", "赶不上": "迟到",
+      "争吵": "争吵", "吵架": "争吵",
+      "平静湖水": "水", "长走廊": "走廊", "无尽楼梯": "楼梯"
+    },
+    "drop_labels": ["不会", "旁边的人", "我", "很长的", "空白", "闷", "难受"]
+  }
+}
