@@ -8,8 +8,17 @@
 import logging
 import os
 
+from dreamjournal import security
+
 _LOGGER_NAME = 'dreamjournal'
 _configured = False
+
+
+class RedactingFormatter(logging.Formatter):
+    """写入日志前统一脱敏：密钥、手机号、身份证号、邮箱（实验10 2.3）。"""
+
+    def format(self, record):
+        return security.redact_for_log(super().format(record))
 
 
 def setup(log_dir=None, level=logging.INFO):
@@ -23,7 +32,7 @@ def setup(log_dir=None, level=logging.INFO):
     os.makedirs(log_dir, exist_ok=True)
 
     logger.setLevel(level)
-    fmt = logging.Formatter(
+    fmt = RedactingFormatter(
         '%(asctime)s [%(levelname)s] %(name)s: %(message)s',
         datefmt='%Y-%m-%d %H:%M:%S')
 

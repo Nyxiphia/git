@@ -48,10 +48,12 @@ class ToolFailure(ToolError):
 class ToolContext:
     """一次运行共享的上下文：数据库路径、超时覆盖、是否允许写文件。"""
 
-    def __init__(self, db_path, allow_write=True, timeout_override=None):
+    def __init__(self, db_path, allow_write=True, timeout_override=None,
+                 confirm_timeout=30.0):
         self.db_path = db_path
         self.allow_write = allow_write
         self.timeout_override = timeout_override
+        self.confirm_timeout = confirm_timeout
 
     def connect(self):
         conn = sqlite3.connect(self.db_path, timeout=5)
@@ -385,10 +387,31 @@ def dispatch(name, raw_args, ctx, confirm_fn=None):
         if confirm_fn is None:
             return fail(PermissionDenied.code,
                         '该操作会修改数据，需要用户确认，但当前没有确认通道')
-        approved = confirm_fn(name, summarize_call(name, args), spec)
+        summary = summarize_call(name, args)
+        confirm_timeout = getattr(ctx, 'confirm_timeout', 30.0)
+        if confirm_timeout is None:
+            approved = confirm_fn(name, summary, spec)
+        else:
+            # 实验10：确认超时按拒绝处理。回调可能来自界面弹窗，用户不响应时
+            # 不能让后台线程无限等待，也不能默认“同意”。
+            box = {}
+
+            def ask():
+                try:
+                    box['v'] = bool(confirm_fn(name, summary, spec))
+                except Exception:                       # noqa: BLE001
+                    box['v'] = False
+            cth = threading.Thread(target=ask, daemon=True)
+            cth.start()
+            cth.join(confirm_timeout)
+            if cth.is_alive():
+                return fail(PermissionDenied.code,
+                            '用户确认超过 %.1fs 未响应，按拒绝处理，未做任何修改'
+                            % confirm_timeout)
+            approved = box.get('v', False)
         if not approved:
             return fail(PermissionDenied.code,
-                        '用户拒绝执行该操作（%s），未做任何修改' % summarize_call(name, args))
+                        '用户拒绝执行该操作（%s），未做任何修改' % summary)
 
     timeout = spec.timeout
     if ctx.timeout_override is not None:

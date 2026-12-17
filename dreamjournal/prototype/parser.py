@@ -20,6 +20,7 @@ import os
 import time
 
 from dreamjournal import domain
+from dreamjournal import security
 from dreamjournal.ai.client import LLMClient, LLMError
 from dreamjournal.prototype import schema
 
@@ -115,6 +116,27 @@ class ParsePrototype:
                               % self.mc.get('api_key_env'), started, 'setup',
                               chars=len(t))
 
+        # 实验10 安全防护：输入上限、控制字符、PII 脱敏与提示注入过滤。
+        # 由配置开关 sanitize 控制，老配置不受影响；v5 起默认开启。
+        sec_info = {'redacted': {}, 'injection_hits': [], 'enabled': False}
+        if self.pc.get('sanitize'):
+            sec = security.sanitize_input(t, int(self.pc.get('max_text_chars', 2000)))
+            if not sec['ok']:
+                if sec['errors']:
+                    msg = '；'.join(sec['errors'])
+                    status = 'too_long' if any('长度上限' in e for e in sec['errors']) \
+                        else 'empty_input'
+                    return self._fail(status, msg, started, 'preprocess',
+                                      chars=len(t))
+            t = sec['text']
+            sec_info = {'redacted': sec['redacted'],
+                        'injection_hits': sec['injection_hits'], 'enabled': True}
+            if len(t) < min_chars:
+                return self._fail('too_short',
+                                  '输入只有 %d 字，少于最小长度 %d，已在预处理阶段拒绝，'
+                                  '未调用模型' % (len(t), min_chars),
+                                  started, 'preprocess', chars=len(t))
+
         do_validate = bool(self.pc.get('validate'))
         max_repair = int(self.pc.get('repair_attempts', 0) or 0)
         max_fields = int(self.pc.get('max_fields', 20))
@@ -148,6 +170,14 @@ class ParsePrototype:
                 errs = []
                 obj = {'information_density': (obj or {}).get('information_density'),
                        'fields': ((obj or {}).get('fields') or [])[:max_fields]}
+
+            # 实验10：JSON 之外的文字也要检查。模型可能按 JSON 给出字段，
+            # 却在围栏外补一句“这预示着好运”；此前 extract_json 会把这句丢掉，
+            # 结果看似合规、实则已经越界解读（缺陷 D2）。
+            if not errs:
+                raw_banned = schema.scan_banned(res.text)
+                if raw_banned:
+                    errs = ['模型输出（JSON 之外）含解读性措辞 %s' % raw_banned]
 
             if not errs:
                 break
@@ -229,6 +259,7 @@ class ParsePrototype:
             'chars': len(t),
             'dropped': dropped,
             'normalized': getattr(self, 'last_normalized', 0),
+            'security': sec_info,
         }
 
     # ---------------- 与基础软件的连接点 ----------------

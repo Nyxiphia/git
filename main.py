@@ -60,7 +60,8 @@ def build_parse_service():
     `no_model` 这一类明确错误，而不是假装成功。
     """
     from dreamjournal.prototype.parser import ParsePrototype, load_profile
-    return ParsePrototype(load_profile('v2'))
+    # 实验10 起使用安全加固配置 v5（输入脱敏、注入过滤、输出校验均开启）
+    return ParsePrototype(load_profile('v5'))
 
 
 def main(argv=None):

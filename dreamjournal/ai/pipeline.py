@@ -12,6 +12,7 @@ from . import prompts
 from .client import LLMError
 from .kb import build_index, load_index
 from .retriever import BM25Retriever
+from dreamjournal import security
 
 INDEX_PATH = r'C:\Users\35004\Desktop\1\rag_data\kb_index.json'
 
@@ -153,12 +154,24 @@ class RagPipeline:
             res['latency_ms'] = round((time.time() - t0) * 1000, 1)
             return res
 
-        # 3) 上下文组织
+        # 3) 上下文组织 + 间接提示注入过滤（实验10）
         chunks_ctx, ctx_info = assemble_context(chunks, self.max_context_chars)
+        chunks_ctx, changed_chunks, inj_hits = security.filter_context(chunks_ctx)
+        if changed_chunks:
+            ctx_info = dict(ctx_info)
+            ctx_info['security'] = {'changed_chunks': changed_chunks,
+                                    'injection_hits': len(inj_hits)}
         res['context_info'] = ctx_info
 
         # 4) 组装完整输入（对照组用中性提示，不提供资料）
-        messages, meta = prompts.build_messages(question, chunks_ctx, version,
+        # 实验10：问题里的 PII 与指令覆盖句在送模前同样过滤。
+        q_sent, red_counts = security.redact_pii(question or '')
+        q_sent, inj_hits = security.filter_injection(q_sent)
+        res['question_sent'] = q_sent
+        if red_counts or inj_hits:
+            res['question_security'] = {'redacted': red_counts,
+                                        'injection_hits': inj_hits}
+        messages, meta = prompts.build_messages(q_sent, chunks_ctx, version,
                                                 history, group=group)
         res['messages'] = messages
         res['meta'] = meta
