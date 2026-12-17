@@ -137,13 +137,15 @@ def main(argv=None):
     sub = ap.add_subparsers(dest='cmd', required=True)
 
     p = sub.add_parser('config')
-    p.add_argument('--profile', default='v2', choices=['v1', 'v2'])
+    p.add_argument('--profile', default='v2',
+                   choices=['v1', 'v2', 'v3', 'v4', 'v5'])
     p.set_defaults(func=cmd_config)
 
     sub.add_parser('cases').set_defaults(func=cmd_cases)
 
     p = sub.add_parser('run')
-    p.add_argument('--profile', default='v2', choices=['v1', 'v2'])
+    p.add_argument('--profile', default='v2',
+                   choices=['v1', 'v2', 'v3', 'v4', 'v5'])
     p.add_argument('--case')
     p.add_argument('--text')
     p.add_argument('--save-db', help='把结果写入指定的 SQLite 文件（不会碰用户现有数据库）')
@@ -159,7 +161,8 @@ def main(argv=None):
 
     p = sub.add_parser('view')
     p.add_argument('--case', default='E01')
-    p.add_argument('--profile', default='v2', choices=['v1', 'v2'])
+    p.add_argument('--profile', default='v2',
+                   choices=['v1', 'v2', 'v3', 'v4', 'v5'])
     p.set_defaults(func=cmd_view)
 
     args = ap.parse_args(argv)
